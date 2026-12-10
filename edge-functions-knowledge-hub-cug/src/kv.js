@@ -10,7 +10,8 @@ export const KV_APP = 'knowledge-hub';
 export const KV_DEFAULT_URL = 'https://3635370-perusermetadata.adobeioruntime.net/api/v1/web/per-user-metadata/kv';
 export const KV_MAX_BODY_BYTES = 300 * 1024;
 
-const ALLOWED_METHODS = ['GET', 'PUT', 'DELETE'];
+const ALLOWED_METHODS = ['GET', 'PUT', 'POST', 'DELETE'];
+const BODY_METHODS = ['PUT', 'POST'];
 const encoder = new TextEncoder();
 const noStore = { 'cache-control': 'private, no-store' };
 
@@ -69,7 +70,7 @@ export async function handleKv(request, env, url, session, deps) {
 
   const path = url.pathname.slice(KV_PREFIX.length) || '/';
   let body = new Uint8Array(0);
-  if (method === 'PUT') {
+  if (BODY_METHODS.includes(method)) {
     const declared = Number(request.headers.get('content-length') || 0);
     if (declared > KV_MAX_BODY_BYTES) return jsonError(413, 'payload too large');
     body = new Uint8Array(await request.arrayBuffer());
@@ -92,12 +93,12 @@ export async function handleKv(request, env, url, session, deps) {
     accept: request.headers.get('accept') || '*/*',
   };
   const contentType = request.headers.get('content-type');
-  if (method === 'PUT' && contentType) headers['content-type'] = contentType;
+  if (BODY_METHODS.includes(method) && contentType) headers['content-type'] = contentType;
 
   const upstream = await deps.fetch(`${(env.KV_URL || KV_DEFAULT_URL).replace(/\/+$/, '')}${path}`, {
     method,
     headers,
-    body: method === 'PUT' ? body : undefined,
+    body: BODY_METHODS.includes(method) ? body : undefined,
   });
   const responseHeaders = new Headers(noStore);
   const upstreamType = upstream.headers.get('content-type');

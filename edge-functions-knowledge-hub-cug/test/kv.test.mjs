@@ -65,6 +65,23 @@ test('forwards a signed PUT with the session email and body', async () => {
   }));
 });
 
+test('forwards a signed POST to nested feedback paths', async () => {
+  const deps = recorder(201);
+  const [request, url] = kvRequest('/api/kv/feedback/page/pabc/comments', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: env.PUBLIC_ORIGIN },
+    body: '{"text":"hi"}',
+  });
+  assert.equal((await handleKv(request, env, url, session, deps)).status, 201);
+  const [{ input, init }] = deps.calls;
+  assert.equal(input, `${KV_DEFAULT_URL}/feedback/page/pabc/comments`);
+  assert.equal(init.method, 'POST');
+  assert.equal(new TextDecoder().decode(init.body), '{"text":"hi"}');
+  assert.equal(init.headers['x-kv-signature'], await signKvRequest('test-secret', {
+    method: 'POST', path: '/feedback/page/pabc/comments', app: KV_APP, user: 'ynaka@adobe.com', timestamp: '1700000000', body: init.body,
+  }));
+});
+
 test('rejects anonymous, cross-origin, oversized and unsupported requests', async () => {
   const deps = recorder();
   let [request, url] = kvRequest('/api/kv/links/user');
@@ -76,7 +93,7 @@ test('rejects anonymous, cross-origin, oversized and unsupported requests', asyn
   [request, url] = kvRequest('/api/kv/avatar/user/image', { method: 'PUT', body: new Uint8Array(300 * 1024 + 1) });
   assert.equal((await handleKv(request, env, url, session, deps)).status, 413);
 
-  [request, url] = kvRequest('/api/kv/links/user', { method: 'POST', body: '{}' });
+  [request, url] = kvRequest('/api/kv/links/user', { method: 'PATCH', body: '{}' });
   assert.equal((await handleKv(request, env, url, session, deps)).status, 405);
 
   [request, url] = kvRequest('/api/kv/links/user');

@@ -965,6 +965,235 @@ main h1 .favorite-star:disabled {
   cursor: default;
 }
 
+/* Page feedback: rating badge by the h1 and the "Was this helpful?" section */
+main h1 .page-feedback-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+main h1 .page-feedback-badge svg {
+  width: 16px;
+  height: 16px;
+  color: #f5a623;
+}
+
+main h1 .page-feedback-badge:hover,
+main h1 .page-feedback-badge:focus-visible {
+  background: var(--surface-0);
+  color: var(--text-primary);
+}
+
+main h1 .page-feedback-badge[hidden],
+main .page-feedback-section[hidden],
+main .page-feedback .pf-btn[hidden] {
+  display: none;
+}
+
+main .page-feedback {
+  max-width: 760px;
+  margin: 3rem 0 2rem;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 6rem;
+}
+
+main .page-feedback h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+main .page-feedback .pf-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+main .page-feedback .pf-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+main .page-feedback .pf-link {
+  padding: 0.25rem 0.375rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+main .page-feedback .pf-link:hover:not(:disabled),
+main .page-feedback .pf-link:focus-visible {
+  background: var(--surface-0);
+  color: var(--text-primary);
+}
+
+main .page-feedback .pf-primary {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--light-color);
+  font-weight: 600;
+}
+
+main .page-feedback-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+main .page-feedback-label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+main .page-feedback-stars {
+  display: inline-flex;
+}
+
+main .page-feedback .page-feedback-star {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+main .page-feedback .page-feedback-star.is-on {
+  color: #f5a623;
+}
+
+main .page-feedback .page-feedback-star:hover,
+main .page-feedback .page-feedback-star:focus-visible {
+  background: var(--surface-0);
+}
+
+main .page-feedback-summary {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+main .page-feedback-form textarea,
+main .page-feedback-comment textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+
+main .page-feedback-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+main .page-feedback-counter,
+main .page-feedback-status {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+main .page-feedback-status:empty {
+  display: none;
+}
+
+main .page-feedback-comments {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+main .page-feedback-comment {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+main .page-feedback-comment.is-hidden {
+  opacity: 0.55;
+}
+
+main .page-feedback-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-0);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+main .page-feedback-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+main .page-feedback-body {
+  flex: 1;
+  min-width: 0;
+}
+
+main .page-feedback-meta,
+main .page-feedback-text {
+  margin: 0 0 0.25rem;
+}
+
+main .page-feedback-meta {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+main .page-feedback-meta strong {
+  color: var(--text-primary);
+}
+
+main .page-feedback-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+main .page-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: -0.375rem;
+}
+
+main .page-feedback-flag {
+  color: var(--adobe-red, #eb1000);
+  font-size: 0.8125rem;
+}
+
 /* Avatar upload dialog (rendered in the top layer, inside the user menu wrapper) */
 header nav .nav-avatar-dialog {
   box-sizing: border-box;

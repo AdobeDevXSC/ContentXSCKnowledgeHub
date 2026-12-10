@@ -7,7 +7,7 @@ import {
   deleteUserLink, loadUserLinksWithSeeds, MAX_TITLE_LENGTH, MAX_USER_LINKS, saveUserLink,
 } from './user-links.mjs'; // eslint-disable-line import/extensions
 import {
-  createFavoritesStore, isFavoritablePage, MENU_FAVORITES_LIMIT,
+  createFavoritesStore, favoriteKey, isFavoritablePage, MENU_FAVORITES_LIMIT,
 } from './favorites.mjs'; // eslint-disable-line import/extensions
 import {
   AVATAR_ACCEPT, deleteAvatar, loadAvatar, prepareAvatar, uploadAvatar, validateAvatarFile,
@@ -550,6 +550,24 @@ function addFavoriteStar(favorites) {
   favorites.load().then(() => { star.hidden = false; }).catch(() => star.remove());
 }
 
+async function addPageFeedback() {
+  const { pathname } = window.location;
+  if (!isFavoritablePage(pathname, {
+    metadata: getMetadata('feedback'),
+    isErrorPage: window.isErrorPage,
+  })) return;
+  const main = document.querySelector('main');
+  const heading = main?.querySelector('h1');
+  if (!heading || main.querySelector('.page-feedback')) return;
+  try {
+    const { createFeedbackClient, mountPageFeedback } = await import('./feedback.mjs'); // eslint-disable-line import/extensions
+    const client = createFeedbackClient(await favoriteKey(pathname));
+    await mountPageFeedback({ main, heading, client });
+  } catch (error) {
+    // Feedback is optional; the page works without it.
+  }
+}
+
 export default async function decorate(block) {
   // load nav as fragment
   const navMeta = getMetadata('nav');
@@ -700,6 +718,7 @@ export default async function decorate(block) {
         const favorites = createFavoritesStore();
         authLink.replaceWith(buildUserMenu(user, favorites));
         addFavoriteStar(favorites);
+        addPageFeedback();
       })
       .catch((error) => {
         // Keep the sign-in link available if status lookup fails.
