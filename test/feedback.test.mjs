@@ -25,7 +25,7 @@ test('client calls the page feedback API and maps errors to messages', async () 
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push([init.method, url, init.body]);
-    if (url.endsWith('/comments') && init.method === 'POST') return new Response('{}', { status: 429 });
+    if (url.endsWith('/comments') && init.method === 'PUT') return new Response('{}', { status: 429 });
     return init.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({ ok: true });
   };
   const client = createFeedbackClient('pabc', fetchImpl);
@@ -36,7 +36,7 @@ test('client calls the page feedback API and maps errors to messages', async () 
   assert.deepEqual(calls, [
     ['PUT', '/api/kv/feedback/page/pabc/rating', '{"stars":4}'],
     ['DELETE', '/api/kv/feedback/page/pabc/comments/id%201', undefined],
-    ['POST', '/api/kv/feedback/page/pabc/comments/x1/report', undefined],
-    ['POST', '/api/kv/feedback/page/pabc/comments', '{"text":"hi"}'],
+    ['PUT', '/api/kv/feedback/page/pabc/comments/x1/report', undefined],
+    ['PUT', '/api/kv/feedback/page/pabc/comments', '{"text":"hi"}'],
   ]);
 });

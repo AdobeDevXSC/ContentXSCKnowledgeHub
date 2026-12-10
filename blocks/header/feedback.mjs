@@ -70,10 +70,10 @@ export function createFeedbackClient(pageKey, fetchImpl = fetch) {
     load: () => call(''),
     rate: (stars) => call('/rating', 'PUT', { stars }),
     clearRating: () => call('/rating', 'DELETE'),
-    post: (text) => call('/comments', 'POST', { text }),
+    post: (text) => call('/comments', 'PUT', { text }),
     edit: (id, text) => call(comment(id), 'PUT', { text }),
     remove: (id) => call(comment(id), 'DELETE'),
-    report: (id) => call(`${comment(id)}/report`, 'POST'),
+    report: (id) => call(`${comment(id)}/report`, 'PUT'),
     setHidden: (id, hidden) => call(`${comment(id)}/hidden`, 'PUT', { hidden }),
   };
 }
@@ -272,7 +272,9 @@ export function mountPageFeedback({
       report.disabled = Boolean(c.reported);
       report.addEventListener('click', () => guard(report, async () => {
         Object.assign(c, await client.report(c.id));
-        if (c.hidden && !state.canModerate) state.comments = state.comments.filter((x) => x.id !== c.id);
+        if (c.hidden && !state.canModerate) {
+          state.comments = state.comments.filter((x) => x.id !== c.id);
+        }
         // eslint-disable-next-line no-use-before-define
         renderComments();
         say('Thanks. The comment was reported.');
