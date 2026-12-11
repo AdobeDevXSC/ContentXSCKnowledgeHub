@@ -288,7 +288,7 @@ function segmentLabel(path, segment, titleByPath) {
  */
 function buildBreadcrumbItems(titleByPath) {
   const { pathname } = window.location;
-  const segments = pathname.split('/').filter(Boolean);
+  const segments = pathname.split('/').filter((s) => s && s !== 'index.html');
   const items = [];
   let acc = '';
   segments.forEach((seg) => {

@@ -35,8 +35,8 @@ function download(name, text) {
 
 function errorText(error) {
   if (error.status === 403) return 'Content health is available to Knowledge Hub admins only.';
-  if (error.status === 401 || error.status === undefined) return 'Sign in to see content health.';
-  return error.message;
+  if (error.status === 401) return 'Sign in to see content health.';
+  return `Content health is unavailable right now${error.status ? ` (${error.status})` : ''}. Try again later.`;
 }
 
 /**
