@@ -16,6 +16,11 @@ export const STATUSES = [
   { key: 'healthy', label: 'Healthy' },
 ];
 
+// Site chrome and reusable fragments are not content pages, so they never need an owner.
+const NON_CONTENT_RE = /(^|\/)(nav|footer)$|\/fragments\//;
+
+export const isHealthTrackedPage = (path) => isFavoritablePage(path) && !NON_CONTENT_RE.test(path);
+
 export const statusLabel = (key) => STATUSES.find((s) => s.key === key)?.label || key;
 
 const ERROR_MESSAGES = {
@@ -132,7 +137,7 @@ export async function buildPageList(rows, {
   const seen = new Set();
   const pages = rows.filter((r) => {
     const path = typeof r.path === 'string' ? r.path : '';
-    if (!path.startsWith('/') || seen.has(path) || !isFavoritablePage(path)) return false;
+    if (!path.startsWith('/') || seen.has(path) || !isHealthTrackedPage(path)) return false;
     seen.add(path);
     return true;
   });

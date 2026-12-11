@@ -46,6 +46,9 @@ test('buildPageList keeps tracked pages and falls back to page metadata', async 
     { path: '/a', title: 'dup' },
     { path: '/', title: 'Home' },
     { path: '/tools/x', title: 'Tool' },
+    { path: '/nav', title: 'Nav' },
+    { path: '/aem/footer', title: 'Footer' },
+    { path: '/aem/non-nav/fragments/cards', title: 'Fragment' },
     {
       path: '/b', title: 'B', author: 'Bo Smith, Al Jones', review: '',
     },
