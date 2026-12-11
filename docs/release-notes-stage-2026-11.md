@@ -80,7 +80,7 @@ Helps page owners and admins see which pages are used and which have gone stale.
 - **Owner banner.** The page owner and admins see a **Page health** panel under the title, with ratings, favorites, comments, open reports and days since the last edit, plus why the page is flagged.
   - **I updated it** and **Keep as is** clear the flag for 6 months. **Retire** asks an admin to retire the page; nothing is unpublished automatically. **Undo review** reverses the choice.
   - Other readers never see the panel.
-- **Admin dashboard** at `/tools/content-health/`: counts by status, filters (status, owner, section, search), a table of every page with why it is flagged, and **Download CSV**.
+- **Admin dashboard** at `/tools/content-health/index.html` (`/tools/content-health/` redirects there): counts by status, filters (status, owner, section, search), a table of every page with why it is flagged, and **Download CSV**.
   - Opening the dashboard refreshes the tracked page list from the site index when it is more than a day old. **Refresh page list** does it on demand.
 - **For authors:** add `Owner` (the owner's Adobe email) to each page's Metadata block. Add `Review: evergreen` to pages that are meant to stay unchanged, so they are never flagged as stale.
 - Thresholds live in the per-user data service config (`knowledge-hub.health`).

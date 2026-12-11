@@ -9,6 +9,10 @@
   >
   <title>Page not found</title>
   <script nonce="aem" type="text/javascript">
+    // EDS serves code-bus tool pages only at their file path, so send folder URLs there.
+    if (/^\/tools\/content-health\/?$/.test(window.location.pathname)) {
+      window.location.replace('/tools/content-health/index.html' + window.location.search);
+    }
     window.isErrorPage = true;
     window.errorCode = '404';
   </script>
