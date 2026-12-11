@@ -568,6 +568,23 @@ async function addPageFeedback() {
   }
 }
 
+async function addContentHealthBanner() {
+  const { pathname } = window.location;
+  if (!isFavoritablePage(pathname, {
+    metadata: getMetadata('feedback'),
+    isErrorPage: window.isErrorPage,
+  })) return;
+  const main = document.querySelector('main');
+  const heading = main?.querySelector('h1');
+  if (!heading) return;
+  try {
+    const { mountOwnerBanner } = await import('./health.mjs'); // eslint-disable-line import/extensions
+    await mountOwnerBanner({ main, heading, pathname });
+  } catch (error) {
+    // Only owners and admins see the banner; everyone else gets nothing.
+  }
+}
+
 export default async function decorate(block) {
   // load nav as fragment
   const navMeta = getMetadata('nav');
@@ -719,6 +736,7 @@ export default async function decorate(block) {
         authLink.replaceWith(buildUserMenu(user, favorites));
         addFavoriteStar(favorites);
         addPageFeedback();
+        addContentHealthBanner();
       })
       .catch((error) => {
         // Keep the sign-in link available if status lookup fails.
