@@ -95,11 +95,11 @@ test('filterPages applies status, author, section and search', () => {
     },
   ];
   const paths = (f) => filterPages(pages, f).map((p) => p.path);
-  assert.deepEqual(paths({}), ['/xsc-resources/a', '/events/c']);
+  assert.deepEqual(paths({}), ['/events/c', '/xsc-resources/a']);
   assert.deepEqual(paths({ status: 'all', section: 'xsc-resources' }), ['/xsc-resources/a', '/xsc-resources/b']);
   assert.deepEqual(paths({ status: 'stale' }), ['/xsc-resources/a']);
   assert.deepEqual(paths({ status: 'all', owner: 'ann lee' }), ['/xsc-resources/a']);
-  assert.deepEqual(paths({ status: 'all', owner: 'Bo Smith' }), ['/xsc-resources/a', '/events/c']);
+  assert.deepEqual(paths({ status: 'all', owner: 'Bo Smith' }), ['/events/c', '/xsc-resources/a']);
   assert.deepEqual(paths({ status: 'all', query: 'cy park' }), ['/events/c']);
   assert.deepEqual(paths({ status: 'all', query: 'gam' }), ['/events/c']);
 });

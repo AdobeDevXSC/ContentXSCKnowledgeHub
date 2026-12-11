@@ -176,11 +176,18 @@ export async function syncPages(client, pages, syncId = `s${Date.now().toString(
   return result;
 }
 
-/** Applies the dashboard filters. `status` is a status key, 'flagged', or 'all'. */
+/**
+ * Applies the dashboard filters, most urgent status first.
+ * `status` is a status key, 'flagged', or 'all'.
+ */
 export function filterPages(pages, {
   status = 'flagged', owner = '', section = '', query = '',
 } = {}) {
   const q = query.trim().toLowerCase();
+  const rank = (p) => {
+    const i = STATUSES.findIndex((s) => s.key === p.status);
+    return i < 0 ? STATUSES.length : i;
+  };
   return pages.filter((p) => {
     if (status === 'flagged' && p.status === 'healthy') return false;
     if (!['flagged', 'all'].includes(status) && p.status !== status) return false;
@@ -188,7 +195,7 @@ export function filterPages(pages, {
     // eslint-disable-next-line no-use-before-define
     if (section && sectionOf(p.path) !== section) return false;
     return !q || `${p.title} ${p.path} ${pageAuthors(p).join(' ')}`.toLowerCase().includes(q);
-  });
+  }).sort((a, b) => rank(a) - rank(b));
 }
 
 export function sectionOf(path) {

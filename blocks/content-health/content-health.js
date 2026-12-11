@@ -47,7 +47,7 @@ export default async function decorate(block) {
   block.textContent = '';
   const client = createHealthClient();
   const state = {
-    status: 'flagged', owner: '', section: '', query: '',
+    status: 'all', owner: '', section: '', query: '',
   };
   let data = null;
 
@@ -208,7 +208,12 @@ export default async function decorate(block) {
     }
   }
 
-  ownerSel.addEventListener('change', () => { state.owner = ownerSel.value; renderTable(); });
+  ownerSel.addEventListener('change', () => {
+    state.owner = ownerSel.value;
+    // An author's healthy pages would be hidden by a status filter.
+    if (state.owner) state.status = 'all';
+    renderTable();
+  });
   sectionSel.addEventListener('change', () => { state.section = sectionSel.value; renderTable(); });
   search.addEventListener('input', () => { state.query = search.value; renderTable(); });
   csvBtn.addEventListener('click', () => {
