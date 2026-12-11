@@ -327,7 +327,7 @@ export function mountPageFeedback({
   });
 
   heading.append(badge);
-  main.append(section);
+  (main.querySelector(':scope > .main-content') || main).append(section);
 
   return client.load().then((data) => {
     state = { ...state, ...data };
