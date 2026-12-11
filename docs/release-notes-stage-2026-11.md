@@ -16,7 +16,7 @@
 - **Favorite any page** with one click.
 - **Author avatars** on pages that have a single author.
 - **Adobe Analytics** tagging across the site.
-- **Content health** for page owners and admins: adoption signals and stale-content flags.
+- **Content health** for page authors and admins: adoption signals and stale-content flags.
 
 ---
 
@@ -69,20 +69,20 @@ Click your name in the header to open a compact menu:
 
 ## Content health
 
-Helps page owners and admins see which pages are used and which have gone stale.
+Helps page authors (the page owners) and admins see which pages are used and which have gone stale.
 
 - **Statuses**, checked in this order:
-  - **Needs attention**: low ratings (average under 3 from at least 3 ratings), a reported comment, or a comment with no owner reply for 14 days.
-  - **Retire candidate**: not edited in 18 months and never favorited, rated or commented on. An owner choosing **Retire** also sets this.
+  - **Needs attention**: low ratings (average under 3 from at least 3 ratings), a reported comment, or a comment with no reply from any of the page's authors for 14 days.
+  - **Retire candidate**: not edited in 18 months and never favorited, rated or commented on. An author choosing **Retire** also sets this.
   - **Stale**: not edited in 12 months and no activity for 6 months.
-  - **No owner**: the page has no `Owner` metadata.
+  - **No owner**: the page has no `Author` metadata.
   - **Healthy**: everything else.
-- **Owner banner.** The page owner and admins see a **Page health** panel under the title, with ratings, favorites, comments, open reports and days since the last edit, plus why the page is flagged.
+- **Owner banner.** The page's authors and admins see a **Page health** panel under the title, with ratings, favorites, comments, open reports and days since the last edit, plus why the page is flagged.
   - **I updated it** and **Keep as is** clear the flag for 6 months. **Retire** asks an admin to retire the page; nothing is unpublished automatically. **Undo review** reverses the choice.
   - Other readers never see the panel.
-- **Admin dashboard** at `/tools/content-health/index.html` (`/tools/content-health/` redirects there): counts by status, filters (status, owner, section, search), a table of every page with why it is flagged, and **Download CSV**.
+- **Admin dashboard** at `/tools/content-health/index.html` (`/tools/content-health/` redirects there): counts by status, filters (status, author, section, search), a table of every page with why it is flagged, and **Download CSV**.
   - Opening the dashboard refreshes the tracked page list from the site index when it is more than a day old. **Refresh page list** does it on demand.
-- **For authors:** add `Owner` (the owner's Adobe email) to each page's Metadata block. Add `Review: evergreen` to pages that are meant to stay unchanged, so they are never flagged as stale.
+- **For authors:** page owners are the people in the page's `Author` metadata; there is no separate Owner field. List several authors separated by commas. Each name must match that person's Okta display name (letter case and extra spaces don't matter), the same rule as author avatars. Any listed author sees the banner and can review the page. Add `Review: evergreen` to pages that are meant to stay unchanged, so they are never flagged as stale.
 - Thresholds live in the per-user data service config (`knowledge-hub.health`).
 
 ## Analytics
@@ -116,9 +116,9 @@ Helps page owners and admins see which pages are used and which have gone stale.
 - **Sign up modal text** on /home still needs to be authored.
 - **Search tracking** (event12/eVar15) is proposed but not built yet.
 - **Author avatars** only appear when the page's `Author` metadata matches the author's Okta display name exactly; letter case and extra spaces don't matter.
-- **Content health digest email** (a weekly summary to each owner) is in the V2 backlog because there is no SMTP service yet. Until then, owners see the banner on their pages and admins use the dashboard.
+- **Content health digest email** (a weekly summary to each author) is in the V2 backlog because there is no SMTP service yet. Until then, authors see the banner on their pages and admins use the dashboard.
 - **Content health refresh** runs when an admin opens the dashboard, not on a schedule. A scheduled job needs App Builder Developer Console access.
-- **Owner lookup** reads each page's metadata during a refresh. Adding `owner` and `review` columns to the query index config would make refreshes faster.
+- **Review lookup** reads each page's metadata during a refresh because the query index has no `review` column. Adding one to the index config would make refreshes faster. Authors come from the index's `author` column. After changing `Author` on a page, publish it and use **Refresh page list** on the dashboard.
 - The profile features use the stage sign-in service, so they appear only on stage. Current production (`main--…aem.live`) has no Okta session or `/api/kv`, so readers there won't see them until production moves behind the Edge Function.
 
 ## Go Live Roadmap

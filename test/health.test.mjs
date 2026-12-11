@@ -12,10 +12,10 @@ const respond = (body, { status = 200, text = false } = {}) => ({
   text: async () => (text ? body : JSON.stringify(body)),
 });
 
-test('readPageMeta reads owner and review from page head', () => {
-  const html = '<head><meta content="Evergreen" name="review"><meta name="owner" content="a&amp;b@adobe.com"></head>';
-  assert.deepEqual(readPageMeta(html), { owner: 'a&b@adobe.com', review: 'Evergreen' });
-  assert.deepEqual(readPageMeta('<head></head>'), { owner: '', review: '' });
+test('readPageMeta reads author and review from page head', () => {
+  const html = '<head><meta content="Evergreen" name="review"><meta name="author" content="Pat O&#39;Neil, Sam Lee"></head>';
+  assert.deepEqual(readPageMeta(html), { author: "Pat O'Neil, Sam Lee", review: 'Evergreen' });
+  assert.deepEqual(readPageMeta('<head></head>'), { author: '', review: '' });
 });
 
 test('needsSync is true when never synced or older than a day', () => {
@@ -47,18 +47,18 @@ test('buildPageList keeps tracked pages and falls back to page metadata', async 
     { path: '/', title: 'Home' },
     { path: '/tools/x', title: 'Tool' },
     {
-      path: '/b', title: 'B', owner: 'b@adobe.com', review: '',
+      path: '/b', title: 'B', author: 'Bo Smith, Al Jones', review: '',
     },
   ], {
     fetchImpl: async (url) => {
       fetched.push(url);
-      return respond('<meta name="owner" content="a@adobe.com">', { text: true });
+      return respond('<meta name="author" content="Ann Lee">', { text: true });
     },
   });
   assert.deepEqual(fetched, ['/a']);
   assert.deepEqual(pages.map((p) => [p.path, p.owner, p.lastModified]), [
-    ['/a', 'a@adobe.com', 1700000000],
-    ['/b', 'b@adobe.com', ''],
+    ['/a', 'Ann Lee', 1700000000],
+    ['/b', 'Bo Smith, Al Jones', ''],
   ]);
   assert.equal(pages[0].key, await favoriteKey('/a'));
 });
@@ -82,23 +82,25 @@ test('syncPages sends chunks and marks only the last one final', async () => {
   assert.deepEqual(bodies.map((b) => [b.pages.length, b.final]), [[0, true]]);
 });
 
-test('filterPages applies status, owner, section and search', () => {
+test('filterPages applies status, author, section and search', () => {
   const pages = [
     {
-      path: '/xsc-resources/a', title: 'Alpha', owner: 'A@adobe.com', status: 'stale',
+      path: '/xsc-resources/a', title: 'Alpha', owners: ['Ann Lee', 'Bo Smith'], status: 'stale',
     },
     {
-      path: '/xsc-resources/b', title: 'Beta', owner: '', status: 'healthy',
+      path: '/xsc-resources/b', title: 'Beta', owners: [], status: 'healthy',
     },
     {
-      path: '/events/c', title: 'Gamma', owner: 'c@adobe.com', status: 'needs-attention',
+      path: '/events/c', title: 'Gamma', owner: 'Cy Park, bo  smith', status: 'needs-attention',
     },
   ];
   const paths = (f) => filterPages(pages, f).map((p) => p.path);
   assert.deepEqual(paths({}), ['/xsc-resources/a', '/events/c']);
   assert.deepEqual(paths({ status: 'all', section: 'xsc-resources' }), ['/xsc-resources/a', '/xsc-resources/b']);
   assert.deepEqual(paths({ status: 'stale' }), ['/xsc-resources/a']);
-  assert.deepEqual(paths({ status: 'all', owner: 'a@adobe.com' }), ['/xsc-resources/a']);
+  assert.deepEqual(paths({ status: 'all', owner: 'ann lee' }), ['/xsc-resources/a']);
+  assert.deepEqual(paths({ status: 'all', owner: 'Bo Smith' }), ['/xsc-resources/a', '/events/c']);
+  assert.deepEqual(paths({ status: 'all', query: 'cy park' }), ['/events/c']);
   assert.deepEqual(paths({ status: 'all', query: 'gam' }), ['/events/c']);
 });
 
@@ -107,7 +109,7 @@ test('toCsv quotes values that need it', () => {
     status: 'stale',
     title: 'Say "hi", all',
     path: '/a',
-    owner: 'a@adobe.com',
+    owners: ['Ann Lee', 'Bo Smith'],
     rating: { avg: 4.5, count: 2 },
     favorites: 3,
     comments: 1,
@@ -116,6 +118,6 @@ test('toCsv quotes values that need it', () => {
     reasons: ['Not edited in 17 months', 'Quiet'],
     review: null,
   }]).split('\n');
-  assert.equal(csv[0].split(',')[0], 'Status');
-  assert.equal(csv[1], 'Stale,"Say ""hi"", all",/a,a@adobe.com,4.5,2,3,1,0,2025-01-01T00:00:00.000Z,,,Not edited in 17 months; Quiet');
+  assert.deepEqual(csv[0].split(',').slice(0, 4), ['Status', 'Title', 'Path', 'Authors']);
+  assert.equal(csv[1], 'Stale,"Say ""hi"", all",/a,"Ann Lee, Bo Smith",4.5,2,3,1,0,2025-01-01T00:00:00.000Z,,,Not edited in 17 months; Quiet');
 });

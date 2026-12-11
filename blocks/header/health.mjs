@@ -69,7 +69,16 @@ export function needsSync(syncedAt, now = Date.now()) {
   return Number.isNaN(t) || now - t > SYNC_MAX_AGE_MS;
 }
 
-/** Reads Owner and Review from a page's rendered head, for indexes without those columns. */
+/** Page owners are the page's Authors. Accepts the service's `owners` array or a comma string. */
+export function pageAuthors(page) {
+  if (Array.isArray(page?.owners)) return page.owners;
+  return String(page?.owner || '').split(',').map((a) => a.trim().replace(/\s+/g, ' ')).filter(Boolean);
+}
+
+const authorKey = (name) => String(name || '').normalize('NFKC').trim().replace(/\s+/g, ' ')
+  .toLowerCase();
+
+/** Reads Author and Review from a page's rendered head, for indexes without those columns. */
 export function readPageMeta(html) {
   const meta = (name) => {
     const re = new RegExp(`<meta[^>]+name=["']${name}["'][^>]*>`, 'i');
@@ -77,7 +86,7 @@ export function readPageMeta(html) {
     const value = tag.match(/content=["']([^"']*)["']/i)?.[1] || '';
     return value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
   };
-  return { owner: meta('owner'), review: meta('review') };
+  return { author: meta('author'), review: meta('review') };
 }
 
 async function mapLimit(items, limit, fn) {
@@ -114,8 +123,8 @@ export async function fetchIndexRows(fetchImpl = fetch) {
 }
 
 /**
- * Builds the page list the service tracks. Owner and Review come from index columns
- * when the index has them, otherwise from each page's metadata.
+ * Builds the page list the service tracks. Author (the page owners) and Review come from
+ * index columns when the index has them, otherwise from each page's metadata.
  */
 export async function buildPageList(rows, {
   fetchImpl = fetch, subtle, onProgress = () => {},
@@ -129,12 +138,12 @@ export async function buildPageList(rows, {
   });
   let done = 0;
   return mapLimit(pages, 6, async (row) => {
-    let { owner = undefined, review = undefined } = row;
-    if (owner === undefined || review === undefined) {
+    let { author = undefined, review = undefined } = row;
+    if (author === undefined || review === undefined) {
       try {
         const response = await fetchImpl(row.path, { credentials: 'same-origin', cache: 'no-store' });
         const meta = response.ok ? readPageMeta(await response.text()) : {};
-        owner ??= meta.owner;
+        author ??= meta.author;
         review ??= meta.review;
       } catch (e) { /* keep the page with whatever the index had */ }
     }
@@ -144,7 +153,7 @@ export async function buildPageList(rows, {
       key: await favoriteKey(row.path, subtle),
       path: row.path,
       title: row.title || '',
-      owner: owner || '',
+      owner: author || '',
       review: review || '',
       lastModified: row.lastModified || '',
     };
@@ -175,10 +184,10 @@ export function filterPages(pages, {
   return pages.filter((p) => {
     if (status === 'flagged' && p.status === 'healthy') return false;
     if (!['flagged', 'all'].includes(status) && p.status !== status) return false;
-    if (owner && (p.owner || '').toLowerCase() !== owner) return false;
+    if (owner && !pageAuthors(p).some((a) => authorKey(a) === authorKey(owner))) return false;
     // eslint-disable-next-line no-use-before-define
     if (section && sectionOf(p.path) !== section) return false;
-    return !q || `${p.title} ${p.path} ${p.owner}`.toLowerCase().includes(q);
+    return !q || `${p.title} ${p.path} ${pageAuthors(p).join(' ')}`.toLowerCase().includes(q);
   });
 }
 
@@ -191,7 +200,7 @@ export function toCsv(pages) {
     ['Status', (p) => statusLabel(p.status)],
     ['Title', (p) => p.title],
     ['Path', (p) => p.path],
-    ['Owner', (p) => p.owner],
+    ['Authors', (p) => pageAuthors(p).join(', ')],
     ['Rating', (p) => (p.rating?.count ? p.rating.avg : '')],
     ['Ratings', (p) => p.rating?.count || 0],
     ['Favorites', (p) => p.favorites],
@@ -295,7 +304,7 @@ function renderBanner(box, data, client, key) {
   const reviewed = data.review
     ? `${REVIEW_TEXT[data.review.decision] || data.review.decision} by ${data.review.by} on ${formatDate(data.review.at)}`
     : 'never';
-  details.append(el('p', 'ch-foot', `Owner: ${data.owner || 'not set'} · Reviewed: ${reviewed}`));
+  details.append(el('p', 'ch-foot', `Authors: ${pageAuthors(data).join(', ') || 'not set'} · Reviewed: ${reviewed}`));
   box.append(details);
 }
 

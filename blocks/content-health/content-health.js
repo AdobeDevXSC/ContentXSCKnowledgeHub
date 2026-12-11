@@ -1,6 +1,6 @@
 import {
   STATUSES, buildPageList, createHealthClient, fetchIndexRows, filterPages, formatDate,
-  formatRating, needsSync, sectionOf, statusLabel, syncPages, toCsv,
+  formatRating, needsSync, pageAuthors, sectionOf, statusLabel, syncPages, toCsv,
 } from '../header/health.mjs'; // eslint-disable-line import/extensions
 
 const FILTERS = [
@@ -68,7 +68,7 @@ export default async function decorate(block) {
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', 'Status');
   const ownerSel = el('select', 'ch-select');
-  ownerSel.setAttribute('aria-label', 'Owner');
+  ownerSel.setAttribute('aria-label', 'Author');
   const sectionSel = el('select', 'ch-select');
   sectionSel.setAttribute('aria-label', 'Section');
   const search = el('input', 'ch-search');
@@ -82,7 +82,7 @@ export default async function decorate(block) {
   const tableWrap = el('div', 'ch-table-wrap');
   const table = el('table', 'ch-table');
   const headRow = el('tr');
-  ['Status', 'Page', 'Owner', 'Rating', 'Favs', 'Reports', 'Last edit', 'Why flagged'].forEach((h) => {
+  ['Status', 'Page', 'Authors', 'Rating', 'Favs', 'Reports', 'Last edit', 'Why flagged'].forEach((h) => {
     const th = el('th', '', h);
     th.scope = 'col';
     headRow.append(th);
@@ -114,7 +114,7 @@ export default async function decorate(block) {
       tr.append(
         status,
         page,
-        el('td', '', p.owner || '—'),
+        el('td', '', pageAuthors(p).join(', ') || '—'),
         el('td', '', formatRating(p.rating)),
         el('td', 'ch-num', String(p.favorites)),
         el('td', 'ch-num', String(p.openReports)),
@@ -168,8 +168,12 @@ export default async function decorate(block) {
       chips.append(chip);
     });
 
-    const owners = [...new Set(pages.map((p) => (p.owner || '').toLowerCase()).filter(Boolean))].sort();
-    ownerSel.replaceChildren(option('', 'Owner: any'), ...owners.map((o) => option(o, o)));
+    const byKey = new Map();
+    pages.flatMap(pageAuthors).forEach((a) => {
+      if (!byKey.has(a.toLowerCase())) byKey.set(a.toLowerCase(), a);
+    });
+    const owners = [...byKey.values()].sort((a, b) => a.localeCompare(b));
+    ownerSel.replaceChildren(option('', 'Author: any'), ...owners.map((o) => option(o, o)));
     ownerSel.value = owners.includes(state.owner) ? state.owner : '';
     const sections = [...new Set(pages.map((p) => sectionOf(p.path)).filter(Boolean))].sort();
     sectionSel.replaceChildren(option('', 'Section: any'), ...sections.map((s) => option(s, s)));
