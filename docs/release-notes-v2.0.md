@@ -7,8 +7,8 @@ It promotes 55 commits from `stage` to `main`.
 
 | Environment | URL | Access |
 |---|---|---|
-| **Production** | `https://xscknowledgehub.adobe.com` | Okta sign-in (production app), `GRP-XSCKNOWLEDGEHUB` |
-| **Stage** | `https://stage.xscknowledgehub.adobe.com` | Okta sign-in (stage app), `GRP-XSCKNOWLEDGEHUB` |
+| **Production** | `https://xscknowledgehub.adobe.com` | Okta sign-in, `GRP-XSCKNOWLEDGEHUB` |
+| **Stage** | `https://stage.xscknowledgehub.adobe.com` | Okta sign-in, `GRP-XSCKNOWLEDGEHUB` |
 | EDS origins | `main--` / `stage--contentxscknowledgehub--adobedevxsc.aem.live` | Not public; site authentication only |
 
 ---
@@ -34,7 +34,7 @@ It promotes 55 commits from `stage` to `main`.
 - Visitors who aren't signed in land on a branded public **/home** page with **Sign in** and **Sign up** buttons.
 - **Sign up** opens a modal that explains how to request access through the Adobe IAM Portal. Authors can edit its text in the second section of the /home document.
 - The header shows **Sign in**, or the signed-in user's avatar and name.
-- Stage and production each have their own Okta app and their own sign-in service, so a stage session never works on production.
+- Stage and production share one Okta app but run separate sign-in services with separate session keys, so a stage session never works on production.
 
 ## Profile menu (header)
 
@@ -132,7 +132,7 @@ Everyone signs in again once after the upgrade, because older session cookies ar
 
 ## Platform (behind the scenes)
 
-- **Two sign-in services built from one source.** The AEM Edge Function builds for stage (`knowledge-hub-stage-cug`) or production (`knowledge-hub-prod-cug`). Each serves only its own host and keeps its own Okta app and secrets (`XSC_PROD_*` for production).
+- **Two sign-in services built from one source.** The AEM Edge Function builds for stage (`knowledge-hub-stage-cug`) or production (`knowledge-hub-prod-cug`). Each serves only its own host and has its own session key (`XSC_PROD_*` secrets for production).
 - **Per-user data service** (App Builder `per-user-metadata`) stores avatars, favorites, links, ratings, comments and content-health data.
   - The site reaches it through `/api/kv/*`, which only works for signed-in users.
   - Each request is signed by the Edge Function, so it can't be tampered with.
