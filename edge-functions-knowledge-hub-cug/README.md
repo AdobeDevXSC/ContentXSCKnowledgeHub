@@ -1,16 +1,23 @@
-# Knowledge Hub Stage CUG Edge Function
+# Knowledge Hub CUG Edge Function
 
-This package adapts the reference Okta CUG Edge Function for the Stage
-environment only. Its package and function identifiers are Stage-specific and
-must remain separate from any production Edge Function:
+This package adapts the reference Okta CUG Edge Function. One source tree
+builds two separate functions; the build-time `XSC_SITE` setting selects which
+(see `src/sites.js`). Each build serves exactly one host and fails closed (404)
+for any other.
 
-- Public host: `stage.xscknowledgehub.adobe.com`
-- EDS origin: `stage--contentxscknowledgehub--adobedevxsc.aem.live`
-- OIDC callback: `https://stage.xscknowledgehub.adobe.com/auth/callback`
-- Okta issuer for the Stage app: `https://adobe-stage.okta.com`
-- Okta application access is assigned to `GRP-XSCKNOWLEDGEHUB`.
+| | Stage (`XSC_SITE=stage`, default) | Production (`XSC_SITE=prod`) |
+|---|---|---|
+| Function | `knowledge-hub-stage-cug` | `knowledge-hub-prod-cug` |
+| Public host | `stage.xscknowledgehub.adobe.com` | `xscknowledgehub.adobe.com` |
+| EDS origin | `stage--contentxscknowledgehub--adobedevxsc.aem.live` | `main--contentxscknowledgehub--adobedevxsc.aem.live` |
+| OIDC callback | `https://stage.xscknowledgehub.adobe.com/auth/callback` | `https://xscknowledgehub.adobe.com/auth/callback` |
+| Okta app | Stage app | Separate production app |
+| Store keys | `XSC_*` | `XSC_PROD_*` |
 
-The function proxies this host to the fixed Stage EDS origin, forwards the EDS
+Both Okta apps use issuer `https://adobe.okta.com` and are assigned to
+`GRP-XSCKNOWLEDGEHUB`.
+
+The function proxies its host to the fixed EDS origin, forwards the EDS
 site token only to that origin, strips CUG response headers, and enforces the
 existing `x-aem-cug-*` headers. The Okta application's access-group assignment
 limits who can authenticate; page-level CUG policies continue to come from the
@@ -27,16 +34,18 @@ page.
 ## Secure configuration
 
 Set these values in Adobe's secure configuration stores. Do not commit the
-values or paste secrets into chat.
+values or paste secrets into chat. The stores are shared by every function,
+so the production build reads the same keys with an `XSC_PROD_` prefix (for
+example `XSC_PROD_OKTA_CLIENT_ID`). The list below uses the Stage names.
 
 `secret_default` (sourced from Cloud Manager secret variables by
 `config-eds/edgeFunctions.yaml`):
 
-- `XSC_OKTA_ISSUER` (use the Stage issuer above)
+- `XSC_OKTA_ISSUER` (`https://adobe.okta.com`)
 - `XSC_OKTA_CLIENT_ID`
 - `XSC_OKTA_CLIENT_SECRET`
 - `XSC_SESSION_SECRET` (at least 32 characters)
-- `XSC_SITE_TOKEN` (the site-authentication token for the Stage EDS origin)
+- `XSC_SITE_TOKEN` (the site-authentication token for the EDS origin)
 - `XSC_KV_SECRET` (optional; enables `/api/kv/*`, see below)
 
 Optional `XSC_OKTA_SCOPES` and `XSC_OKTA_GROUPS_CLAIM` values can be added to
@@ -80,9 +89,19 @@ JSON body, `PUT /api/kv/avatar/user/image` with an image body.
 ```sh
 npm install
 npm test
-npm run build
+npm run build        # Stage
+npm run build:prod   # production (XSC_SITE=prod)
 ```
 
-`config-eds/cdn.yaml` and `config-eds/edgeFunctions.yaml` are Stage-only
-configuration. The CDN rule matches only `stage.xscknowledgehub.adobe.com`.
-These files are not deployed by this change.
+Deploy with the aio CLI (AEM Administrator product profile and
+`aio aem edge-functions setup` required). Always build for the function you
+deploy; the build prints the site it targets.
+
+```sh
+aio aem edge-functions build && aio aem edge-functions deploy knowledge-hub-stage-cug
+XSC_SITE=prod aio aem edge-functions build && aio aem edge-functions deploy knowledge-hub-prod-cug
+```
+
+`config-eds/cdn.yaml` routes each host to its function, and
+`config-eds/edgeFunctions.yaml` registers both functions and their secrets.
+See `docs/production-deployment-runbook.md`.

@@ -8,7 +8,8 @@ import {
 import { describeAttribute, evaluatePolicy } from './abac.js';
 import { SecretStoreManager } from './lib/config.js';
 import { withPublicOrigin } from './lib/public-origin.js';
-import { siteForRequest } from './sites.js';
+import { withSecurityHeaders } from './lib/security-headers.js';
+import { resolveSite, siteForRequest, siteKey } from './sites.js';
 import { homeDocumentAction, isHtmlDocumentNavigation } from './home-routing.js';
 import { handleKv, isKvPath } from './kv.js';
 import BUILD_ENV from './generated/build-env.js';
@@ -16,6 +17,7 @@ import BUILD_ENV from './generated/build-env.js';
 const CUG_REQUIRED_HEADER = 'x-aem-cug-required';
 const CUG_GROUPS_HEADER = 'x-aem-cug-groups';
 const CUG_LOGIN_PATH_HEADER = 'x-aem-cug-login-path';
+const SITE = resolveSite(BUILD_ENV.XSC_SITE);
 
 let environmentPromise;
 
@@ -33,14 +35,16 @@ async function loadEnvironment() {
   } catch {
     config = { get: () => null };
   }
-  const get = (key) => {
+  const get = (name) => {
+    const key = siteKey(SITE, name);
     try {
       return config.get(key) || BUILD_ENV[key] || '';
     } catch (error) {
       throw configurationDiagnostic(`config:${key}`, error);
     }
   };
-  const secret = async (key) => {
+  const secret = async (name) => {
+    const key = siteKey(SITE, name);
     try {
       return await SecretStoreManager.getSecret(key);
     } catch (error) {
@@ -81,9 +85,9 @@ async function loadEnvironment() {
     ['XSC_OKTA_CLIENT_SECRET', env.OKTA_CLIENT_SECRET],
     ['XSC_SESSION_SECRET', env.SESSION_SECRET],
     ['XSC_SITE_TOKEN', env.SITE_TOKEN],
-  ].filter(([, value]) => !value).map(([key]) => key);
+  ].filter(([, value]) => !value).map(([key]) => siteKey(SITE, key));
   if (env.SESSION_SECRET && env.SESSION_SECRET.length < 32) {
-    missing.push('XSC_SESSION_SECRET (must be at least 32 characters)');
+    missing.push(`${siteKey(SITE, 'XSC_SESSION_SECRET')} (must be at least 32 characters)`);
   }
   return { env, missing };
 }
@@ -146,6 +150,12 @@ async function proxyWithCug(request, env, site, url) {
     publicHome = action?.type === 'public';
   }
 
+  // Only reads reach the origin anonymously; anything else needs a session first.
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    session ??= await getSession(request, env);
+    if (!session) return new Response('Unauthorized', { status: 401, headers: noStore });
+  }
+
   const originUrl = `https://${site.ORIGIN_HOSTNAME}${url.pathname}${url.search}`;
   const headers = new Headers(request.headers);
   headers.delete('cookie');
@@ -188,23 +198,24 @@ async function proxyWithCug(request, env, site, url) {
   });
 }
 
-export async function handleRequest(request) {
+async function routeRequest(request) {
   const url = new URL(request.url);
-  const site = siteForRequest(request, url);
+  const site = siteForRequest(request, url, SITE);
   if (!site) return new Response('Not Found', { status: 404, headers: noStore });
 
   let failurePhase = 'configuration';
   try {
     const { env, missing } = await getEnvironment();
     if (missing.length) {
-      return new Response(`Edge Function configuration is incomplete: ${missing.join(', ')}`, {
+      console.error(`Knowledge Hub CUG configuration is incomplete: ${missing.join(', ')}`);
+      return new Response('Service temporarily unavailable.', {
         status: 503,
         headers: noStore,
       });
     }
     failurePhase = 'request handling';
     if (url.pathname.startsWith('/auth/')) {
-      return handleAuthRoute(request, withPublicOrigin(env, site), url);
+      return await handleAuthRoute(request, withPublicOrigin(env, site), url);
     }
     if (isKvPath(url.pathname)) {
       const session = await getSession(request, env);
@@ -217,11 +228,15 @@ export async function handleRequest(request) {
     const errorType = error?.name || 'Error';
     const errorPhase = error?.diagnosticPhase || failurePhase;
     console.error(`Knowledge Hub CUG request failed during ${errorPhase} (${errorType})`);
-    return new Response(`Edge Function error (${errorPhase}: ${errorType})`, {
+    return new Response('Service temporarily unavailable.', {
       status: 503,
       headers: noStore,
     });
   }
+}
+
+export async function handleRequest(request) {
+  return withSecurityHeaders(await routeRequest(request));
 }
 
 addEventListener('fetch', (event) => event.respondWith(handleRequest(event.request)));

@@ -4,6 +4,11 @@ import {
 } from './jwt.js';
 import { subjectAttributes } from './abac.js';
 import { publicOrigin } from './lib/public-origin.js';
+import {
+  SESSION_TYP, TX_TYP, asSession, asTx, safeReturnTo,
+} from './lib/session.js';
+
+export { safeReturnTo };
 
 export const SESSION_COOKIE = 'cug_session';
 const TX_COOKIE = 'cug_tx';
@@ -52,14 +57,6 @@ function cookie(name, value, { maxAge, path = '/' } = {}) {
 
 const clearCookie = (name, path = '/') => cookie(name, '', { maxAge: 0, path });
 
-/** Only allow same-site relative redirects to prevent open redirects. */
-export function safeReturnTo(value) {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
-    return '/';
-  }
-  return value;
-}
-
 function redirect(location, cookies = []) {
   const headers = new Headers({ location, 'cache-control': 'no-store' });
   cookies.forEach((c) => headers.append('set-cookie', c));
@@ -72,7 +69,7 @@ function callbackUrl(env, url) {
 
 /** Returns the signed-in user ({ sub, email, name, groups }) or null. */
 export async function getSession(request, env) {
-  return verifyHS256(getCookie(request, SESSION_COOKIE), env.SESSION_SECRET);
+  return asSession(await verifyHS256(getCookie(request, SESSION_COOKIE), env.SESSION_SECRET));
 }
 
 const stringClaim = (claims, name) => (claims && typeof claims[name] === 'string'
@@ -102,7 +99,7 @@ export async function login(request, env) {
   const returnTo = safeReturnTo(url.searchParams.get('returnTo'));
 
   const tx = await signHS256({
-    state, nonce, verifier, returnTo, exp: Math.floor(Date.now() / 1000) + TX_TTL,
+    typ: TX_TYP, state, nonce, verifier, returnTo, exp: Math.floor(Date.now() / 1000) + TX_TTL,
   }, env.SESSION_SECRET);
 
   const authorize = new URL(config.authorization_endpoint);
@@ -139,7 +136,7 @@ async function validateIdToken(idToken, env, nonce) {
 
 export async function callback(request, env) {
   const url = new URL(request.url);
-  const tx = await verifyHS256(getCookie(request, TX_COOKIE), env.SESSION_SECRET);
+  const tx = asTx(await verifyHS256(getCookie(request, TX_COOKIE), env.SESSION_SECRET));
   const clearTx = clearCookie(TX_COOKIE, '/auth');
 
   if (url.searchParams.get('error')) {
@@ -211,7 +208,13 @@ export async function callback(request, env) {
     }
   }
   const ttl = Number(env.SESSION_TTL) || DEFAULT_SESSION_TTL;
+  if (typeof claims.sub !== 'string' || !claims.sub || typeof claims.email !== 'string' || !claims.email) {
+    return new Response('Okta id_token is missing the user id or email.', {
+      status: 401, headers: { 'set-cookie': clearTx },
+    });
+  }
   const session = await signHS256({
+    typ: SESSION_TYP,
     sub: claims.sub,
     email: claims.email,
     name: claims.name,
@@ -223,7 +226,7 @@ export async function callback(request, env) {
     exp: Math.floor(Date.now() / 1000) + ttl,
   }, env.SESSION_SECRET);
 
-  return redirect(tx.returnTo, [
+  return redirect(safeReturnTo(tx.returnTo), [
     clearTx,
     cookie(SESSION_COOKIE, session, { maxAge: ttl }),
     // kept only so logout can end the Okta session (Okta requires id_token_hint)

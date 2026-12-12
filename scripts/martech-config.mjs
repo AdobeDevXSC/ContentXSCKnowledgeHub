@@ -10,11 +10,10 @@ const STAGE_DATASTREAM_ID = '';
 // Report suite: xscknowledgehubprod
 const PROD_DATASTREAM_ID = '9c15e2f4-56ab-4f26-8d3d-c34762e6d5d9';
 
+// Only the production host reports to the production suite. Stage is off until
+// it has its own datastream (set STAGE_DATASTREAM_ID).
 const DATASTREAMS = {
   'xscknowledgehub.adobe.com': PROD_DATASTREAM_ID,
-  // Temporary: stage sends to the prod datastream for testing until it has its own.
-  'stage.xscknowledgehub.adobe.com': PROD_DATASTREAM_ID,
-  'stage--contentxscknowledgehub--adobedevxsc.aem.live': PROD_DATASTREAM_ID,
 };
 
 /**
