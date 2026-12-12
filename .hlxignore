@@ -5,4 +5,7 @@ LICENSE
 package.json
 package-lock.json
 test/*
+docs/*
 skills/*
+edge-functions-*/*
+config-eds/*

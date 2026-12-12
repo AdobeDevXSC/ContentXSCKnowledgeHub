@@ -1,0 +1,23 @@
+kind: "CDN"
+version: "1"
+data:
+  originSelectors:
+    rules:
+      - name: route-stage-xscknowledgehub-cug
+        when:
+          allOf:
+            - { reqProperty: domain, equals: "stage.xscknowledgehub.adobe.com" }
+            - { reqProperty: path, notLike: "/adobe/experimental/compute*" }
+        action:
+          type: selectAemOrigin
+          originName: edgefunction-knowledge-hub-stage-cug
+          skipCache: true
+      - name: route-prod-xscknowledgehub-cug
+        when:
+          allOf:
+            - { reqProperty: domain, equals: "xscknowledgehub.adobe.com" }
+            - { reqProperty: path, notLike: "/adobe/experimental/compute*" }
+        action:
+          type: selectAemOrigin
+          originName: edgefunction-knowledge-hub-prod-cug
+          skipCache: true

@@ -617,8 +617,9 @@ async function loadBlock(block) {
  * Prevents content divs from being treated as blocks.
  */
 const KNOWN_BLOCKS = new Set([
-  'accordion', 'cards', 'columns', 'feedback-form', 'footer', 'form', 'fragment',
-  'header', 'hero', 'home-hub', 'leftnav', 'library-metadata', 'notebox', 'page-info', 'table', 'tabs', 'video', 'widget',
+  'accordion', 'cards', 'columns', 'content-health', 'feedback-form', 'footer', 'form', 'fragment',
+  'header', 'hero', 'home-hub', 'leftnav', 'library-metadata', 'notebox', 'page-info', 'table', 'tabs',
+  'video', 'widget',
 ]);
 
 /**

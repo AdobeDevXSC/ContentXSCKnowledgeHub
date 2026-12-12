@@ -1,0 +1,37 @@
+kind: "EdgeFunctions"
+version: "1"
+data:
+  functions:
+    # Built with XSC_SITE=stage (default); serves stage.xscknowledgehub.adobe.com.
+    - name: knowledge-hub-stage-cug
+    # Built with XSC_SITE=prod; serves xscknowledgehub.adobe.com.
+    - name: knowledge-hub-prod-cug
+  # The secret store is shared by every function, so production keys are
+  # prefixed XSC_PROD_. Every Cloud Manager secret variable referenced here
+  # MUST exist before the config pipeline runs, or the deploy fails for every
+  # site on this CDN.
+  secrets:
+    - key: XSC_OKTA_ISSUER
+      value: ${{XSC_OKTA_ISSUER}}
+    - key: XSC_OKTA_CLIENT_ID
+      value: ${{XSC_OKTA_CLIENT_ID}}
+    - key: XSC_OKTA_CLIENT_SECRET
+      value: ${{XSC_OKTA_CLIENT_SECRET}}
+    - key: XSC_SESSION_SECRET
+      value: ${{XSC_SESSION_SECRET}}
+    - key: XSC_SITE_TOKEN
+      value: ${{XSC_SITE_TOKEN}}
+    - key: XSC_KV_SECRET
+      value: ${{XSC_KV_SECRET}}
+    - key: XSC_PROD_OKTA_ISSUER
+      value: ${{XSC_PROD_OKTA_ISSUER}}
+    - key: XSC_PROD_OKTA_CLIENT_ID
+      value: ${{XSC_PROD_OKTA_CLIENT_ID}}
+    - key: XSC_PROD_OKTA_CLIENT_SECRET
+      value: ${{XSC_PROD_OKTA_CLIENT_SECRET}}
+    - key: XSC_PROD_SESSION_SECRET
+      value: ${{XSC_PROD_SESSION_SECRET}}
+    - key: XSC_PROD_SITE_TOKEN
+      value: ${{XSC_PROD_SITE_TOKEN}}
+    - key: XSC_PROD_KV_SECRET
+      value: ${{XSC_PROD_KV_SECRET}}
