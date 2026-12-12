@@ -88,9 +88,11 @@ aio aem edge-functions deploy knowledge-hub-stage-cug
 
 **Check on stage** (everyone signs in again once, because old session cookies are rejected):
 
+The checks use GET (`-D - -o /dev/null`), not `curl -I`: the function only serves GET, so a HEAD request returns 401 or 405. Allow about a minute after a deploy before checking.
+
 ```sh
-curl -sI -H 'accept: text/html' https://stage.xscknowledgehub.adobe.com/home | grep -i -E 'x-content-type-options|x-frame-options|referrer-policy'
-curl -sI 'https://stage.xscknowledgehub.adobe.com/auth/login?returnTo=/%09/evil.example' | grep -i location
+curl -s -D - -o /dev/null -H 'accept: text/html' https://stage.xscknowledgehub.adobe.com/home | grep -i -E 'x-content-type-options|x-frame-options|referrer-policy'
+curl -s -D - -o /dev/null 'https://stage.xscknowledgehub.adobe.com/auth/login?returnTo=/%09/evil.example' | grep -i location
 # sign in in a browser, then confirm you return to a stage page, not evil.example
 ```
 
@@ -124,9 +126,9 @@ aio aem edge-functions deploy knowledge-hub-prod-cug
 **Check:**
 
 ```sh
-curl -sI -H 'accept: text/html' https://xscknowledgehub.adobe.com/   # 302 → /home
-curl -sI -H 'accept: text/html' https://xscknowledgehub.adobe.com/home  # 200, with the security headers
-curl -sI https://xscknowledgehub.adobe.com/auth/login | grep -i location
+curl -s -D - -o /dev/null -H 'accept: text/html' https://xscknowledgehub.adobe.com/   # 302 → /home
+curl -s -D - -o /dev/null -H 'accept: text/html' https://xscknowledgehub.adobe.com/home  # 200, with the security headers
+curl -s -D - -o /dev/null https://xscknowledgehub.adobe.com/auth/login | grep -i location
 # location: https://adobe.okta.com/... redirect_uri=https%3A%2F%2Fxscknowledgehub.adobe.com%2Fauth%2Fcallback
 ```
 
