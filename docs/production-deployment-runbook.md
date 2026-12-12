@@ -29,18 +29,18 @@ production analytics). Do the steps in order; each phase ends with a check.
   - Any other test comments or ratings made during stage QA.
 - [ ] Decide whether the repository stays **public** (docs, analytics IDs and the edge-function source are readable on GitHub). Making it private is a GitHub setting and doesn't affect Edge Delivery.
 
-## Phase 1 — Okta production app
+## Phase 1 — Okta app
 
-Request a **new** OIDC Web application in Adobe Okta (same process as the stage app):
+Stage and production share **one** Okta OIDC Web application. Each function sends its own `redirect_uri`, so the app only needs both URIs on its allow list.
 
-- [ ] Sign-in redirect URI: `https://xscknowledgehub.adobe.com/auth/callback`
+- [x] Sign-in redirect URIs: `https://xscknowledgehub.adobe.com/auth/callback` and `https://stage.xscknowledgehub.adobe.com/auth/callback`.
 - [ ] Grant type: Authorization Code (the function uses PKCE and a client secret).
 - [ ] Scopes: `openid profile email groups address`.
-- [ ] Assignment: group `GRP-XSCKNOWLEDGEHUB` only.
+- [ ] Assignment: group `GRP-XSCKNOWLEDGEHUB` only. Membership grants access to both stage and production.
 - [ ] No sign-out redirect is needed (logout is local).
-- [ ] Record the **client ID** and **client secret** in your password manager. Never paste them into chat, tickets or Git.
+- [ ] Keep the client ID and client secret in your password manager. Never paste them into chat, tickets or Git.
 
-**Check:** the app shows `GRP-XSCKNOWLEDGEHUB` under Assignments.
+**Check:** the app lists both redirect URIs and shows `GRP-XSCKNOWLEDGEHUB` under Assignments.
 
 ## Phase 2 — Refresh group membership (bulk import)
 
@@ -60,8 +60,8 @@ In Cloud Manager (program 153659), where the stage `XSC_*` variables live, add t
 | Variable | Value |
 |---|---|
 | `XSC_PROD_OKTA_ISSUER` | `https://adobe.okta.com` |
-| `XSC_PROD_OKTA_CLIENT_ID` | Production Okta app client ID |
-| `XSC_PROD_OKTA_CLIENT_SECRET` | Production Okta app client secret |
+| `XSC_PROD_OKTA_CLIENT_ID` | Shared Okta app client ID (same value as `XSC_OKTA_CLIENT_ID`) |
+| `XSC_PROD_OKTA_CLIENT_SECRET` | Shared Okta app client secret (same value as `XSC_OKTA_CLIENT_SECRET`) |
 | `XSC_PROD_SESSION_SECRET` | New random value, at least 32 characters: `openssl rand -base64 48` (don't reuse stage's) |
 | `XSC_PROD_SITE_TOKEN` | EDS site-authentication token that can read `main--contentxscknowledgehub--adobedevxsc.aem.live` |
 | `XSC_PROD_KV_SECRET` | Same value as the per-user-metadata action's `KV_SECRET_KNOWLEDGE_HUB` (same as stage's `XSC_KV_SECRET`) |
