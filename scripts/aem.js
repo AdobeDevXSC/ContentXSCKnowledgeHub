@@ -618,7 +618,8 @@ async function loadBlock(block) {
  */
 const KNOWN_BLOCKS = new Set([
   'accordion', 'cards', 'columns', 'content-health', 'feedback-form', 'footer', 'form', 'fragment',
-  'header', 'hero', 'home-hub', 'leftnav', 'notebox', 'page-info', 'table', 'tabs', 'video', 'widget',
+  'header', 'hero', 'home-hub', 'leftnav', 'library-metadata', 'notebox', 'page-info', 'table', 'tabs',
+  'video', 'widget',
 ]);
 
 /**
