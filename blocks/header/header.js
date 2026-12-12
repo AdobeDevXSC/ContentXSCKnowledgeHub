@@ -1,7 +1,7 @@
 import { getMetadata, toggleTheme } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 import {
-  getAuthControl, getUserInitials, getUserMenuItems, isStageAuthHost,
+  getAuthControl, getUserInitials, getUserMenuItems, isAuthHost,
 } from './auth.mjs'; // eslint-disable-line import/extensions
 import {
   deleteUserLink, loadUserLinksWithSeeds, MAX_TITLE_LENGTH, MAX_USER_LINKS, saveUserLink,
@@ -713,7 +713,7 @@ export default async function decorate(block) {
   });
   navTools.appendChild(themeToggle);
 
-  if (isStageAuthHost(window.location.hostname)) {
+  if (isAuthHost(window.location.hostname)) {
     const returnTo = `${window.location.pathname}${window.location.search}`;
     const authLink = document.createElement('a');
     authLink.className = 'nav-auth-link';
