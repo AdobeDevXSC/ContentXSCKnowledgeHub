@@ -332,10 +332,11 @@ function createBreadcrumb(titleByPath) {
 /**
  * Sole-author pages show the author's uploaded avatar (published per display name
  * by the per-user metadata service) in place of the generic author icon.
- * Only the Stage host proxies /api/kv, and only signed-in readers can fetch it.
+ * Only the Okta hosts proxy /api/kv, and only signed-in readers can fetch it.
  */
 async function showAuthorAvatar(authorRow, name) {
-  if (window.location.hostname !== 'stage.xscknowledgehub.adobe.com') return;
+  const { isAuthHost } = await import('../blocks/header/auth.mjs'); // eslint-disable-line import/extensions
+  if (!isAuthHost(window.location.hostname)) return;
   try {
     const { loadAuthorAvatar } = await import('../blocks/header/avatar.mjs'); // eslint-disable-line import/extensions
     const blob = await loadAuthorAvatar(name);

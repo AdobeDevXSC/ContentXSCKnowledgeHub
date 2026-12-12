@@ -1,8 +1,9 @@
-// Kept independent of the DOM so the Stage-specific actions can be tested directly.
-export const STAGE_AUTH_HOST = 'stage.xscknowledgehub.adobe.com';
+// Kept independent of the DOM so the signed-in actions can be tested directly.
+// Only these hosts run the Okta Edge Function that serves /auth/* and /api/kv.
+export const AUTH_HOSTS = ['stage.xscknowledgehub.adobe.com', 'xscknowledgehub.adobe.com'];
 
-export function isStageAuthHost(hostname) {
-  return hostname === STAGE_AUTH_HOST;
+export function isAuthHost(hostname) {
+  return AUTH_HOSTS.includes(hostname);
 }
 
 export function getAuthControl(authenticated, returnTo = '/') {

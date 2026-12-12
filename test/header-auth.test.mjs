@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  getAuthControl, getUserInitials, getUserMenuItems, isStageAuthHost,
+  getAuthControl, getUserInitials, getUserMenuItems, isAuthHost,
 } from '../blocks/header/auth.mjs'; // eslint-disable-line import/extensions
 
-test('enables auth controls only on the Stage public host', () => {
-  assert.equal(isStageAuthHost('stage.xscknowledgehub.adobe.com'), true);
-  assert.equal(isStageAuthHost('stage--contentxscknowledgehub--adobedevxsc.aem.live'), false);
-  assert.equal(isStageAuthHost('xscknowledgehub.adobe.com'), false);
-  assert.equal(isStageAuthHost('xsc-demo.ynaka-adobe.com'), false);
+test('enables auth controls only on the Okta public hosts', () => {
+  assert.equal(isAuthHost('stage.xscknowledgehub.adobe.com'), true);
+  assert.equal(isAuthHost('xscknowledgehub.adobe.com'), true);
+  assert.equal(isAuthHost('stage--contentxscknowledgehub--adobedevxsc.aem.live'), false);
+  assert.equal(isAuthHost('main--contentxscknowledgehub--adobedevxsc.aem.live'), false);
+  assert.equal(isAuthHost('xsc-demo.ynaka-adobe.com'), false);
 });
 
 test('creates a sign-in link that returns to the current page', () => {
