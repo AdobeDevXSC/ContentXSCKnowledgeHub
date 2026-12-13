@@ -1,0 +1,13 @@
+.powerpoint {
+  margin: 24px 0;
+}
+
+.powerpoint .button-container,
+.powerpoint .button {
+  margin: 0;
+}
+
+.powerpoint a.button:any-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
