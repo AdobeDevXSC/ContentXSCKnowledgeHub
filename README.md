@@ -40,24 +40,17 @@ the file. Embedding does not make the video public.
 
 Create a one-column, two-row table in your authoring document. Put **Powerpoint**
 in the first row (the block name), and a hyperlink to the PPTX in the second row.
-Use the presentation name as the hyperlink text for an accessible viewer title.
+Use the presentation name as the hyperlink text for an accessible button label.
 A plain-text URL is also supported.
 
 | Powerpoint |
 | --- |
 | [EDS Intro and Project Architectures.pptx](https://adobe.sharepoint.com/:p:/r/sites/ContentXSCKnowledgeHub/Shared%20Documents/Knowledge%20Hub/AEM/Sites/EDS%20Intro%20and%20Project%20Architectures.pptx?d=wec2ef0a87cbb4e118a743eacd1c51613&csf=1&web=1&e=IaGhuB) |
 
-The block converts SharePoint PPTX **Copy link** URLs containing a `d=w...` file
-ID to the SharePoint PowerPoint embedded viewer. SharePoint
-`_layouts/15/Doc.aspx?sourcedoc=...` and `_layouts/15/embed.aspx` URLs are also
-supported. For other sharing-link formats, use the embed URL supplied by
-SharePoint/PowerPoint instead.
-
-An **Open presentation** link remains below the responsive viewer. Viewers must
-be signed in to the Microsoft tenant and have file permissions; embedding does
-not make the presentation public. If tenant policy or browser authentication
-restrictions prevent inline viewing, use the link to open it in a new tab.
-The block does not send the file URL to a third-party document viewer.
+The block displays an **Open presentation: [presentation name]** button that opens the original
+HTTPS SharePoint link in a new tab. No file ID or embed URL is required, and no
+inline viewer is loaded. Viewers must be signed in to the Microsoft tenant and
+have file permissions; the button does not make the presentation public.
 
 ## Local development
 
