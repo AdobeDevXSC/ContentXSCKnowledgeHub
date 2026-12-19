@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  getBlockAnalyticsVars, getLinkType, getSection, isAnalyticsEnabled,
+  getBlockAnalyticsVars, getLinkType, getProfileAnalyticsVars, getSection, isAnalyticsEnabled,
 } from '../scripts/martech-config.mjs'; // eslint-disable-line import/extensions
 
 test('sends analytics from the production host only', () => {
@@ -36,4 +36,14 @@ test('maps block events to the guide\'s Analytics events, eVars and props', () =
 test('derives the site section from the first path segment', () => {
   assert.equal(getSection('/'), 'home');
   assert.equal(getSection('/xsc-resources/ai-tools/x'), 'xsc-resources');
+});
+
+test('maps profile actions to event14 and eVar16, ignoring unknown actions', () => {
+  assert.deepEqual(getProfileAnalyticsVars({ action: 'favorite-add' }, 'xsc-resources'), {
+    events: 'event14', eVar16: 'favorite-add', eVar13: 'xsc-resources',
+  });
+  assert.deepEqual(getProfileAnalyticsVars({ action: 'avatar-upload' }), {
+    events: 'event14', eVar16: 'avatar-upload',
+  });
+  assert.equal(getProfileAnalyticsVars({ action: 'someone@adobe.com' }), null);
 });

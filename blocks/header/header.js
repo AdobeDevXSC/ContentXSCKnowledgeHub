@@ -16,6 +16,12 @@ import {
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 1214px)');
 
+/** Reports a profile feature action to Analytics (see scripts/delayed.js). */
+function trackProfile(action) {
+  window.adobeDataLayer = window.adobeDataLayer || [];
+  window.adobeDataLayer.push({ event: 'profile-action', action });
+}
+
 function closeOnEscape(e) {
   if (e.code === 'Escape') {
     const nav = document.getElementById('nav');
@@ -233,6 +239,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
       const li = renderItem(linksList, { label: link.title, href: link.url, external: true });
       li.classList.add('nav-user-link');
       li.querySelector('a').title = link.url;
+      li.querySelector('a').addEventListener('click', () => trackProfile('link-open'));
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'nav-user-btn nav-user-link-remove';
@@ -243,6 +250,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
         remove.disabled = true;
         try {
           await deleteUserLink(link.id);
+          trackProfile('link-remove');
           userLinks = userLinks.filter((item) => item.id !== link.id);
           renderLinks();
         } catch {
@@ -285,6 +293,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
         title: form.elements.title.value,
         url: form.elements.url.value,
       });
+      trackProfile('link-add');
       userLinks = [...userLinks, link];
       showForm(false);
       renderLinks();
@@ -310,6 +319,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
       const li = renderItem(favsList, { label: fav.title, href: fav.path });
       li.classList.add('nav-user-link');
       li.querySelector('a').title = fav.title;
+      li.querySelector('a').addEventListener('click', () => trackProfile('favorite-open'));
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'nav-user-btn nav-user-link-remove';
@@ -320,6 +330,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
         remove.disabled = true;
         try {
           await favorites.remove(fav.path);
+          trackProfile('favorite-remove');
         } catch {
           remove.disabled = false;
           favsStatus.textContent = 'Could not remove favorite. Try again.';
@@ -449,6 +460,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
     avatarSave.disabled = true;
     try {
       await uploadAvatar(pendingBlob);
+      trackProfile('avatar-upload');
       setAvatar(pendingBlob);
       dialog.close();
     } catch {
@@ -468,6 +480,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
     avatarDelete.disabled = true;
     try {
       await deleteAvatar();
+      trackProfile('avatar-delete');
       setAvatar(null);
     } catch {
       // Keep the current picture when the delete fails.
@@ -485,6 +498,7 @@ function buildUserMenu({ name = '', email = '' }, favorites) {
     event.stopPropagation();
     setOpen(menu.hidden);
     if (!menu.hidden) {
+      trackProfile('profile-menu-open');
       loadFavorites();
       loadLinks();
     }
@@ -534,10 +548,13 @@ function addFavoriteStar(favorites) {
   star.addEventListener('click', async () => {
     star.disabled = true;
     try {
-      if (favorites.has(pathname)) await favorites.remove(pathname);
-      else {
+      if (favorites.has(pathname)) {
+        await favorites.remove(pathname);
+        trackProfile('favorite-remove');
+      } else {
         const title = getMetadata('og:title') || document.title || heading.textContent;
         await favorites.add({ path: pathname, title: title.trim() });
+        trackProfile('favorite-add');
       }
     } catch (error) {
       star.title = error.message.startsWith('You can') ? error.message : 'Could not update favorites. Try again.';

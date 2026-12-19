@@ -1,6 +1,6 @@
 import {
-  ORG_ID, TENANT_ID, getBlockAnalyticsVars, getDatastreamId, getLinkType, getSection,
-  isAnalyticsEnabled,
+  ORG_ID, TENANT_ID, getBlockAnalyticsVars, getDatastreamId, getLinkType,
+  getProfileAnalyticsVars, getSection, isAnalyticsEnabled,
 } from './martech-config.mjs'; // eslint-disable-line import/extensions
 
 const ALLOY_SRC = 'https://cdn1.adoberesources.net/alloy/2.37.1/alloy.min.js';
@@ -73,11 +73,30 @@ function sendBlockEvent(e) {
   });
 }
 
-/** Forwards block events pushed to window.adobeDataLayer to Web SDK. */
+function sendProfileEvent(e) {
+  const analytics = getProfileAnalyticsVars(e, getSection(window.location.pathname));
+  if (!analytics) return;
+  window.alloy('sendEvent', {
+    xdm: {
+      eventType: 'web.webinteraction.linkClicks',
+      web: {
+        webInteraction: {
+          name: `Profile: ${e.action}`,
+          type: 'other',
+          linkClicks: { value: 1 },
+        },
+      },
+    },
+    data: { __adobe: { analytics } },
+  });
+}
+
+/** Forwards block and profile events pushed to window.adobeDataLayer to Web SDK. */
 function listenToDataLayer() {
   const dl = window.adobeDataLayer;
   const handle = (item) => {
     if (item && ['block-impression', 'block-click', 'block-journey'].includes(item.event)) sendBlockEvent(item);
+    else if (item?.event === 'profile-action') sendProfileEvent(item);
   };
   dl.forEach(handle);
   const push = dl.push.bind(dl);

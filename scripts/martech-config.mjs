@@ -68,6 +68,26 @@ export function getBlockAnalyticsVars(e, section) {
   return Object.fromEntries(Object.entries(vars).filter(([, v]) => v));
 }
 
+/** Profile features tracked as `profile-action` data-layer events. */
+export const PROFILE_ACTIONS = [
+  'profile-menu-open',
+  'favorite-add', 'favorite-remove', 'favorite-open',
+  'link-add', 'link-remove', 'link-open',
+  'avatar-upload', 'avatar-delete',
+];
+
+/**
+ * Analytics variables for a profile action (avatar, favorites, links).
+ * event14 = KH Profile Action, eVar16 = KH Profile Action name.
+ * @param {{ action: string }} e
+ * @param {string} [section] site section (eVar13)
+ */
+export function getProfileAnalyticsVars(e, section) {
+  if (!PROFILE_ACTIONS.includes(e?.action)) return null;
+  const vars = { events: 'event14', eVar16: e.action, eVar13: section };
+  return Object.fromEntries(Object.entries(vars).filter(([, v]) => v));
+}
+
 /** Site section: the first path segment, or 'home' for the root. */
 export function getSection(pathname) {
   return pathname.split('/')[1] || 'home';
