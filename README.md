@@ -36,6 +36,22 @@ SharePoint's video player if the sharing link does not play inline.
 Viewers must be signed in to the Microsoft tenant and have permission to view
 the file. Embedding does not make the video public.
 
+## SharePoint PowerPoint presentations
+
+Create a one-column, two-row table in your authoring document. Put **Powerpoint**
+in the first row (the block name), and a hyperlink to the PPTX in the second row.
+Use the presentation name as the hyperlink text for an accessible button label.
+A plain-text URL is also supported.
+
+| Powerpoint |
+| --- |
+| [EDS Intro and Project Architectures.pptx](https://adobe.sharepoint.com/:p:/r/sites/ContentXSCKnowledgeHub/Shared%20Documents/Knowledge%20Hub/AEM/Sites/EDS%20Intro%20and%20Project%20Architectures.pptx?d=wec2ef0a87cbb4e118a743eacd1c51613&csf=1&web=1&e=IaGhuB) |
+
+The block displays an **Open presentation: [presentation name]** button that opens the original
+HTTPS SharePoint link in a new tab. No file ID or embed URL is required, and no
+inline viewer is loaded. Viewers must be signed in to the Microsoft tenant and
+have file permissions; the button does not make the presentation public.
+
 ## Local development
 
 1. Create a new repository based on the `aem-boilerplate` template
